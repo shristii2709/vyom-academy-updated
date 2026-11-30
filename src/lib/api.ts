@@ -46,6 +46,15 @@ export interface Profile {
   archivedJobs: Job[];
 }
 
+export interface CallbackInput {
+  name: string;
+  phone: string;
+  email?: string;
+  program?: string;
+  preferredTime?: string;
+  message?: string;
+}
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`${BASE}${path}`, {
     ...init,
@@ -149,6 +158,13 @@ export const api = {
     return request("/jobs/archived");
   },
 
+    // --- Counsellor call requests (public: works logged in or out) ---------
+  requestCallback(input: CallbackInput): Promise<{ ok: boolean; id: number }> {
+    return request("/callbacks", {
+      method: "POST",
+      body: JSON.stringify(input)
+    });
+  },
   // --- Profile (aggregated) ------------------------------------------------
   getProfile(): Promise<{ profile: Profile }> {
     return request("/profile");

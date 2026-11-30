@@ -54,7 +54,10 @@ import {
   Pause,
   Play,
   Bookmark,
-  LogOut
+  LogOut,
+   PhoneCall,
+  Phone,
+  Loader2
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useAuth } from "./lib/auth";
@@ -2560,6 +2563,236 @@ function AuthModal({
     </motion.div>
   );
 }
+/* C8. REQUEST A COUNSELLOR CALL
+   Sits right under the hero. Saves to POST /api/callbacks (table
+   callback_requests) so the counsellor can see and ring the student back. */
+const callTimeSlots = [
+  "Morning (9 AM - 12 PM)",
+  "Afternoon (12 PM - 4 PM)",
+  "Evening (4 PM - 8 PM)"
+];
+
+function CallbackSection({ onSuccess }: { onSuccess: () => void }) {
+  const { user } = useAuth();
+  const [form, setForm] = useState({
+    name: "",
+    phone: "",
+    email: "",
+    program: "",
+    preferredTime: "",
+    message: ""
+  });
+  const [submitting, setSubmitting] = useState(false);
+  const [done, setDone] = useState(false);
+  const [error, setError] = useState("");
+
+  // Pre-fill name / email once the logged-in user is known
+  useEffect(() => {
+    if (user) {
+      setForm((f) => ({
+        ...f,
+        name: f.name || user.name,
+        email: f.email || user.email
+      }));
+    }
+  }, [user]);
+
+  const set = (key: keyof typeof form) => (
+    e: { target: { value: string } }
+  ) => setForm((f) => ({ ...f, [key]: e.target.value }));
+
+  async function handleSubmit(e: FormEvent) {
+    e.preventDefault();
+    setError("");
+    setSubmitting(true);
+    try {
+      await api.requestCallback(form);
+      setDone(true);
+      onSuccess();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not send your request.");
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  const perks = [
+    "Personalised guidance on the right AI pathway",
+    "Clear answers on programs, duration and careers",
+    "Free, no-obligation 1-to-1 call"
+  ];
+
+  return (
+    <section id="counselling" className="px-6 py-12 text-white">
+      <div className="mx-auto grid max-w-6xl items-center gap-10 lg:grid-cols-[1fr_1.05fr]">
+        {/* left: pitch */}
+        <div>
+          <span className="font-mono-label inline-flex items-center gap-2 text-xs font-semibold tracking-[3px] text-[#D7B45A]">
+            <PhoneCall size={14} /> FREE COUNSELLING
+          </span>
+          <h2 className="font-display mt-4 text-3xl font-bold leading-tight md:text-5xl">
+            Not sure where to start?{" "}
+            <span className="gold-shimmer">Talk to us.</span>
+          </h2>
+          <p className="mt-5 max-w-lg leading-7 text-blue-100/75">
+            Share your details and a Vyom Academy counsellor will call you back
+            to help you choose the program that fits your goals.
+          </p>
+          <ul className="mt-7 space-y-3">
+            {perks.map((perk) => (
+              <li key={perk} className="flex items-start gap-3 text-sm text-blue-50/90">
+                <CheckCircle2 size={18} className="mt-0.5 shrink-0 text-[#D7B45A]" />
+                {perk}
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        {/* right: form card */}
+        <FloatBox lift={false} className="px-6 py-8 sm:px-8">
+          {done ? (
+            <div className="py-10 text-center">
+              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#D7B45A]/15 text-[#B28A36]">
+                <CheckCircle2 size={30} />
+              </div>
+              <h3 className="font-display mt-5 text-2xl font-bold text-[#102B50]">
+                Thank you, {form.name.split(" ")[0]}!
+              </h3>
+              <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-slate-500">
+                Your request is with our counsellor. Expect a call on{" "}
+                <strong>{form.phone}</strong> soon.
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setDone(false);
+                  setForm((f) => ({ ...f, program: "", preferredTime: "", message: "" }));
+                }}
+                className="mt-6 text-sm font-semibold text-[#B28A36] hover:underline"
+              >
+                Submit another request
+              </button>
+            </div>
+          ) : (
+            <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+              <div>
+                <h3 className="font-display text-xl font-bold text-[#102B50]">
+                  Request a call back
+                </h3>
+                <p className="mt-1 text-xs text-slate-500">
+                  We only use these details to contact you about Vyom Academy.
+                </p>
+              </div>
+
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label className={labelCls} htmlFor="cb-name">Full name *</label>
+                  <input
+                    id="cb-name"
+                    required
+                    value={form.name}
+                    onChange={set("name")}
+                    placeholder="Your name"
+                    className={jobInputCls}
+                  />
+                </div>
+                <div>
+                  <label className={labelCls} htmlFor="cb-phone">Phone number *</label>
+                  <div className="relative">
+                    <Phone size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+                    <input
+                      id="cb-phone"
+                      required
+                      type="tel"
+                      inputMode="tel"
+                      value={form.phone}
+                      onChange={set("phone")}
+                      placeholder="+91 98765 43210"
+                      className={jobInputCls + " pl-10"}
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <label className={labelCls} htmlFor="cb-email">Email (optional)</label>
+                <input
+                  id="cb-email"
+                  type="email"
+                  value={form.email}
+                  onChange={set("email")}
+                  placeholder="you@example.com"
+                  className={jobInputCls}
+                />
+              </div>
+
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label className={labelCls} htmlFor="cb-program">Interested in</label>
+                  <select
+                    id="cb-program"
+                    value={form.program}
+                    onChange={set("program")}
+                    className={jobInputCls + " bg-white"}
+                  >
+                    <option value="">Not sure yet</option>
+                    {programs.map((p) => (
+                      <option key={p.title} value={p.title}>{p.title}</option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className={labelCls} htmlFor="cb-time">Best time to call</label>
+                  <select
+                    id="cb-time"
+                    value={form.preferredTime}
+                    onChange={set("preferredTime")}
+                    className={jobInputCls + " bg-white"}
+                  >
+                    <option value="">Any time</option>
+                    {callTimeSlots.map((t) => (
+                      <option key={t} value={t}>{t}</option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label className={labelCls} htmlFor="cb-msg">What would you like to know?</label>
+                <textarea
+                  id="cb-msg"
+                  rows={3}
+                  value={form.message}
+                  onChange={set("message")}
+                  placeholder="Tell us about your background or goals (optional)"
+                  className={jobInputCls + " resize-none"}
+                />
+              </div>
+
+              {error && (
+                <p role="alert" className="rounded-lg bg-red-50 px-4 py-2.5 text-sm font-medium text-red-600">
+                  {error}
+                </p>
+              )}
+
+              <button
+                type="submit"
+                disabled={submitting}
+                className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#D7B45A] px-6 py-3.5 font-bold text-[#09182E] shadow-lg shadow-[#D7B45A]/25 transition hover:-translate-y-0.5 hover:bg-[#E9CD83] disabled:cursor-not-allowed disabled:opacity-70"
+              >
+                {submitting ? (
+                  <><Loader2 size={18} className="animate-spin" /> Sending...</>
+                ) : (
+                  <>Request a Call <ArrowRight size={18} /></>
+                )}
+              </button>
+            </form>
+          )}
+        </FloatBox>
+      </div>
+    </section>
+  );
+}
 
 /* ==================================================
    G. MAIN WEBSITE  (page order is at the bottom of this function)
@@ -2802,12 +3035,22 @@ export default function App() {
           <div className="hidden items-center gap-1.5 xl:flex">
             {user ? (
               <>
-                <Link
+                                <Link
                   to="/profile"
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-white/25 px-3.5 py-2 text-[13px] font-semibold text-white transition hover:border-[#D7B45A] hover:bg-white/10"
+                  title="Open my profile"
+                  className="inline-flex items-center gap-2.5 rounded-lg border border-white/25 py-1.5 pl-2 pr-3.5 text-white transition hover:border-[#D7B45A] hover:bg-white/10"
                 >
-                  <UserRound size={15} />
-                  {user.name.split(" ")[0]}
+                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-linear-to-br from-[#D7B45A] to-[#F28C28] text-sm font-extrabold text-[#09182E]">
+                    {user.name.trim().charAt(0).toUpperCase()}
+                  </span>
+                  <span className="flex flex-col text-left leading-tight">
+                    <span className="max-w-[140px] truncate text-[13px] font-bold">
+                      {user.name}
+                    </span>
+                    <span className="font-mono-label text-[9px] font-semibold tracking-[2px] text-[#D7B45A]">
+                      {user.role.toUpperCase()}
+                    </span>
+                  </span>
                 </Link>
                 <Link
                   to="/profile"
@@ -2886,10 +3129,17 @@ export default function App() {
                 ))}
                 {user ? (
                   <>
+                                      <p className="mt-3 text-center text-sm font-semibold text-white">
+                      Signed in as{" "}
+                      <span className="text-[#E9CD83]">{user.name}</span>{" "}
+                      <span className="font-mono-label text-[10px] tracking-[2px] text-[#D7B45A]">
+                        ({user.role.toUpperCase()})
+                      </span>
+                    </p>
                     <Link
                       to="/profile"
                       onClick={() => setMobileMenu(false)}
-                      className="mt-3 inline-flex items-center justify-center gap-2 rounded-lg bg-[#D7B45A] px-4 py-2.5 text-sm font-bold text-[#09182E]"
+                      className="mt-1 inline-flex items-center justify-center gap-2 rounded-lg bg-[#D7B45A] px-4 py-2.5 text-sm font-bold text-[#09182E]"
                     >
                       <UserRound size={16} /> My Profile
                     </Link>
@@ -2963,7 +3213,7 @@ export default function App() {
           className="pointer-events-none absolute -right-20 -top-20 -z-10 h-[380px] w-[380px] rounded-full border border-[#D7B45A]/20"
         />
 
-        <div className="mx-auto grid max-w-7xl items-center gap-14 px-6 pb-24 pt-16 md:grid-cols-2 md:px-8 md:pb-36 md:pt-24">
+        <div className="mx-auto grid max-w-7xl items-center gap-14 px-6 pb-16 pt-6 md:grid-cols-2 md:px-8 md:pb-24 md:pt-8">
           {/* G3a. Staggered Left Content */}
           <motion.div
             variants={heroContainerVariants}
@@ -3166,6 +3416,13 @@ export default function App() {
           </span>
         </motion.a>
       </section>
+      
+            {/* G3d. REQUEST A CALL FROM THE COUNSELLOR (saved to backend) */}
+      <CallbackSection
+        onSuccess={() =>
+          showToast("success", "Request received! Our counsellor will call you soon.")
+        }
+      />
 
       {/* G4. AUDIENCE (interactive floating white box) */}
       <section id="explore" className="px-6 py-10">

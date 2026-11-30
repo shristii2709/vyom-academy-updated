@@ -52,6 +52,20 @@ CREATE TABLE IF NOT EXISTS jobs (
   created_at        TEXT    NOT NULL DEFAULT (datetime('now'))
 );
 
+CREATE TABLE IF NOT EXISTS callback_requests (
+  id             INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id        INTEGER,
+  name           TEXT    NOT NULL,
+  phone          TEXT    NOT NULL,
+  email          TEXT    NOT NULL DEFAULT '',
+  program        TEXT    NOT NULL DEFAULT '',
+  preferred_time TEXT    NOT NULL DEFAULT '',
+  message        TEXT    NOT NULL DEFAULT '',
+  status         TEXT    NOT NULL DEFAULT 'New' CHECK (status IN ('New','Contacted','Closed')),
+  created_at     TEXT    NOT NULL DEFAULT (datetime('now')),
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL
+);
+
 CREATE TABLE IF NOT EXISTS archived_jobs (
   id         INTEGER PRIMARY KEY AUTOINCREMENT,
   user_id    INTEGER NOT NULL,

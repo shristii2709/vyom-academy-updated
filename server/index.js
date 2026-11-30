@@ -14,6 +14,7 @@ import authRoutes from "./routes/auth.js";
 import enrollmentRoutes from "./routes/enrollments.js";
 import jobRoutes from "./routes/jobs.js";
 import profileRoutes from "./routes/profile.js";
+import callbackRoutes from "./routes/callbacks.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -39,6 +40,7 @@ app.use("/api/auth", authRoutes);
 app.use("/api/enrollments", enrollmentRoutes);
 app.use("/api/jobs", jobRoutes);
 app.use("/api/profile", profileRoutes);
+app.use("/api/callbacks", callbackRoutes);
 
 // Health check
 app.get("/api/health", (_req, res) => res.json({ ok: true, ts: Date.now() }));
