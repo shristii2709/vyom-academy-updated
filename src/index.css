@@ -1,0 +1,355 @@
+@import "tailwindcss";
+
+/* ================================================================
+   VYOM ACADEMY STYLES
+   ================================================================ */
+
+/* ---------- 1. PAGE BASICS ---------- */
+html {
+  background: #020c21;          /* darker navy behind everything (also on overscroll) */
+  scroll-behavior: smooth;
+  scroll-padding-top: 96px;     /* anchor links stop below the sticky header */
+  scrollbar-color: #d7b45a #030916;
+  scrollbar-width: thin;
+}
+
+body {
+  font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+}
+
+::-webkit-scrollbar {
+  width: 9px;
+}
+
+::-webkit-scrollbar-track {
+  background: #030916;
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #d7b45a, #b28a36);
+  border-radius: 9999px;
+  border: 2px solid #030916;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, #ffe7a8, #d7b45a);
+}
+
+.font-display {
+  font-family: "Space Grotesk", "Plus Jakarta Sans", ui-sans-serif, sans-serif;
+}
+
+.font-mono-label {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+/* ---------- 2. SITE-WIDE ANIMATED BACKGROUND ----------
+   Rendered by <SiteBackground /> in App.tsx. Layers, back to front:
+   gradient > moving grid > drifting orbs > light beam > mouse spotlight > network canvas */
+
+/* 2a. Slowly shifting darker dark-blue gradient */
+.site-gradient {
+  background: linear-gradient(120deg, #040b1a, #08172e 30%, #0e2550 55%, #08172e 75%, #040b1a);
+  background-size: 300% 300%;
+  animation: site-pan 26s ease-in-out infinite;
+}
+
+@keyframes site-pan {
+  0%, 100% { background-position: 0% 50%; }
+  50%      { background-position: 100% 50%; }
+}
+
+/* 2b. Faint grid that glides diagonally */
+.site-grid {
+  background-image:
+    linear-gradient(rgba(147, 180, 255, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(147, 180, 255, 0.06) 1px, transparent 1px);
+  background-size: 64px 64px;
+  animation: site-grid 40s linear infinite;
+  -webkit-mask-image: radial-gradient(ellipse at center, #000 30%, transparent 85%);
+  mask-image: radial-gradient(ellipse at center, #000 30%, transparent 85%);
+}
+
+@keyframes site-grid {
+  to { background-position: 64px 64px, 64px 64px; }
+}
+
+/* 2c. Big blurred gold / orange / blue orbs that drift (and shift a little when you scroll) */
+.site-orbs { transform: translateY(calc(var(--sy, 0) * -0.08px)); }
+.site-orb  { position: absolute; border-radius: 9999px; filter: blur(110px); }
+.site-orb-gold   { width: 520px; height: 520px; background: rgba(215, 180, 90, 0.30);  top: -8%;    right: -8%; animation: site-orb-a 20s ease-in-out infinite; }
+.site-orb-orange { width: 440px; height: 440px; background: rgba(255, 122, 26, 0.22);  bottom: -10%; left: -8%;  animation: site-orb-b 24s ease-in-out infinite; }
+.site-orb-blue   { width: 640px; height: 640px; background: rgba(60, 110, 230, 0.25);  top: 35%;    left: 35%;  animation: site-orb-c 28s ease-in-out infinite; }
+
+@keyframes site-orb-a {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  33%      { transform: translate(-18vw, 14vh) scale(1.15); }
+  66%      { transform: translate(-6vw, 30vh) scale(0.9); }
+}
+
+@keyframes site-orb-b {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  40%      { transform: translate(22vw, -18vh) scale(1.2); }
+  75%      { transform: translate(10vw, -32vh) scale(0.9); }
+}
+
+@keyframes site-orb-c {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50%      { transform: translate(-25vw, -15vh) scale(1.18); }
+}
+
+/* 2d. A soft diagonal beam of light that sweeps across the screen */
+.site-beam {
+  background: linear-gradient(115deg, transparent 40%, rgba(255, 255, 255, 0.05) 50%, transparent 60%);
+  background-size: 250% 100%;
+  animation: site-beam 14s linear infinite;
+}
+
+@keyframes site-beam {
+  from { background-position: 150% 0; }
+  to   { background-position: -150% 0; }
+}
+
+/* 2e. Gold spotlight that follows the mouse */
+.site-spot {
+  background: radial-gradient(520px circle at var(--mx, 50%) var(--my, 30%), rgba(215, 180, 90, 0.14), transparent 60%);
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+.site-spot.is-active { opacity: 1; }
+
+/* ---------- 3. FLOATING WHITE BOXES (exact original styling) ---------- */
+@layer components {
+  .float-box {
+    background: #ffffff;
+    color: #102b50;
+    border-radius: 24px;
+    border-top: 5px solid #ff7a1a;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    transition: box-shadow 0.3s;
+  }
+  .float-box:hover {
+    box-shadow: 0 30px 70px rgba(215, 180, 90, 0.35);
+  }
+  /* Subtle architectural dot watermark inside featured white boxes */
+  .float-box-architectural {
+    position: relative;
+    overflow: hidden;
+  }
+  .float-box-architectural::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image: radial-gradient(rgba(16, 43, 80, 0.08) 1px, transparent 1px);
+    background-size: 20px 20px;
+    -webkit-mask-image: radial-gradient(circle at 92% 14%, #000 0%, transparent 45%);
+    mask-image: radial-gradient(circle at 92% 14%, #000 0%, transparent 45%);
+  }
+}
+
+/* ---------- 4. ACCESSIBILITY: no motion for people who ask for none ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .site-gradient, .site-grid, .site-orb, .site-beam { animation: none; }
+  html { scroll-behavior: auto; }
+}
+
+/* ================================================================
+   LOGO GLOW  (hero logo + small glow in the header)
+   ================================================================ */
+
+/* wide halo behind the hero logo: gold into orange, slowly pulsing */
+.logo-glow {
+  position: absolute;
+  inset: -22%;
+  border-radius: 9999px;
+  pointer-events: none;
+  background: radial-gradient(
+    circle,
+    rgba(255, 170, 60, 0.5) 0%,
+    rgba(215, 180, 90, 0.3) 35%,
+    transparent 68%
+  );
+  filter: blur(30px);
+  animation: logo-glow-pulse 5s ease-in-out infinite;
+}
+
+/* small bright centre of the glow */
+.logo-glow-core {
+  position: absolute;
+  inset: 14%;
+  border-radius: 9999px;
+  pointer-events: none;
+  background: radial-gradient(
+    circle,
+    rgba(255, 240, 190, 0.38),
+    rgba(255, 190, 80, 0.16) 55%,
+    transparent 75%
+  );
+  filter: blur(26px);
+  animation: logo-glow-pulse 5s ease-in-out infinite;
+  animation-delay: -2.5s;
+}
+
+/* glowing edge hugging the logo's own outline */
+.logo-glow-img {
+  filter: drop-shadow(0 0 5px rgba(255, 236, 170, 0.75))
+    drop-shadow(0 0 22px rgba(242, 150, 40, 0.55));
+}
+
+/* the small version used in the header */
+.logo-glow-sm {
+  filter: drop-shadow(0 0 5px rgba(233, 205, 131, 0.65));
+}
+
+@keyframes logo-glow-pulse {
+  0%,  100% {
+    opacity: 0.65;
+    transform: scale(0.96);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+}
+
+/* ================================================================
+   HERO ANIMATIONS
+   ================================================================ */
+
+/* faint grid behind the hero, fading out toward the edges */
+.hero-grid {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+  background-size: 56px 56px;
+  -webkit-mask-image: radial-gradient(ellipse at center, #000 30%, transparent 75%);
+  mask-image: radial-gradient(ellipse at center, #000 30%, transparent 75%);
+}
+
+/* gold-to-orange shimmer sweeping across "Lead Tomorrow." */
+.gold-shimmer {
+  background-image: linear-gradient(
+    100deg,
+    #d7b45a 0%,
+    #f2a33a 30%,
+    #ffe7a8 50%,
+    #f28c28 70%,
+    #d7b45a 100%
+  );
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  animation: shimmer 5s linear infinite;
+}
+
+@keyframes shimmer {
+  to { background-position: -220% center; }
+}
+
+/* floating up and down (logo, chips, boxes) */
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-14px); }
+}
+
+.animate-float       { animation: float 7s ease-in-out infinite; }
+.animate-float-slow  { animation: float 9s ease-in-out infinite; animation-delay: -3s; }
+.animate-float-delay { animation: float 8s ease-in-out infinite; animation-delay: -5s; }
+
+/* logo wiggle: rests, then a quick playful shake every few seconds;
+   wiggles continuously while the mouse is over it */
+@keyframes wiggle {
+  0%, 58%, 100% { transform: rotate(0deg); }
+  62% { transform: rotate(-6deg); }
+  67% { transform: rotate(5deg); }
+  72% { transform: rotate(-4deg); }
+  77% { transform: rotate(3deg); }
+  82% { transform: rotate(-1.5deg); }
+  88% { transform: rotate(0deg); }
+}
+
+@keyframes wiggle-fast {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-5deg); }
+  75% { transform: rotate(5deg); }
+}
+
+.animate-wiggle        { transform-origin: 50% 60%; animation: wiggle 5s ease-in-out infinite; }
+.animate-wiggle:hover  { animation: wiggle-fast 0.45s ease-in-out infinite; }
+
+/* bouncing "scroll to explore" arrow */
+@keyframes nudge {
+  0%, 100% { transform: translateY(0); opacity: 0.5; }
+  50%      { transform: translateY(8px); opacity: 1; }
+}
+
+.animate-nudge { animation: nudge 1.8s ease-in-out infinite; }
+
+/* rotating SVG orbital rings behind the hero logo */
+@keyframes orbit-cw {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes orbit-ccw {
+  to { transform: rotate(-360deg); }
+}
+
+.animate-orbit-cw  { transform-origin: center; animation: orbit-cw 34s linear infinite; }
+.animate-orbit-ccw { transform-origin: center; animation: orbit-ccw 24s linear infinite; }
+
+/* subtle animated gold-orange gradient rim around the featured CTA banner */
+@property --cta-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@keyframes cta-border-spin {
+  to { --cta-angle: 360deg; }
+}
+
+.cta-shimmer-shell {
+  position: relative;
+  border-radius: 26px;
+  padding: 1.5px;
+  background: conic-gradient(
+    from var(--cta-angle),
+    rgba(215, 180, 90, 0.25) 0deg,
+    rgba(255, 231, 168, 0.85) 70deg,
+    rgba(255, 122, 26, 0.65) 130deg,
+    rgba(215, 180, 90, 0.18) 210deg,
+    rgba(147, 180, 255, 0.4) 290deg,
+    rgba(215, 180, 90, 0.25) 360deg
+  );
+  animation: cta-border-spin 9s linear infinite;
+}
+
+/* no motion for visitors who ask for none or toggle Pause Motion */
+@media (prefers-reduced-motion: reduce) {
+  .logo-glow, .logo-glow-core, .gold-shimmer,
+  .animate-float, .animate-float-slow, .animate-float-delay,
+  .animate-wiggle, .animate-wiggle:hover, .animate-nudge,
+  .animate-orbit-cw, .animate-orbit-ccw, .cta-shimmer-shell { animation: none; }
+}
+
+.motion-paused .site-gradient,
+.motion-paused .site-grid,
+.motion-paused .site-orb,
+.motion-paused .site-beam,
+.motion-paused .logo-glow,
+.motion-paused .logo-glow-core,
+.motion-paused .gold-shimmer,
+.motion-paused .animate-float,
+.motion-paused .animate-float-slow,
+.motion-paused .animate-float-delay,
+.motion-paused .animate-wiggle,
+.motion-paused .animate-wiggle:hover,
+.motion-paused .animate-nudge,
+.motion-paused .animate-orbit-cw,
+.motion-paused .animate-orbit-ccw,
+.motion-paused .cta-shimmer-shell {
+  animation-play-state: paused !important;
+}

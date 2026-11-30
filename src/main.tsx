@@ -1,0 +1,20 @@
+import { createRoot } from "react-dom/client";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import App from "./App.tsx";
+import ProfilePage from "./pages/ProfilePage.tsx";
+import { AuthProvider } from "./lib/auth.tsx";
+import "./index.css";
+
+const basename = import.meta.env.BASE_URL || "/";
+
+createRoot(document.getElementById("root")!).render(
+  <AuthProvider>
+    <BrowserRouter basename={basename}>
+      <Routes>
+        <Route path="/" element={<App />} />
+        <Route path="/profile" element={<ProfilePage />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </BrowserRouter>
+  </AuthProvider>
+);
