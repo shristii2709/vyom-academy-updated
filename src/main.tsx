@@ -3,7 +3,7 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import App from "./App.tsx";
 import ProfilePage from "./pages/ProfilePage.tsx";
 import { AuthProvider } from "./lib/auth.tsx";
-// @ts-expect-error CSS imports are handled by the bundler.
+
 import "./index.css";
 
 const basename =
