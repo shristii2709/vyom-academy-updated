@@ -2,6 +2,7 @@ import {
   useState,
   useEffect,
   useRef,
+  type InputHTMLAttributes,
   type FormEvent,
   type ReactNode,
   type PointerEvent as ReactPointerEvent
@@ -57,7 +58,9 @@ import {
   LogOut,
   PhoneCall,
   Phone,
-  Loader2
+  Loader2,
+  Sun,
+  Moon
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useAuth } from "./lib/auth";
@@ -68,6 +71,51 @@ const baseUrl = (import.meta as ImportMeta & { env: { BASE_URL: string } }).env.
 const logoSrc = `${baseUrl}vyom-logo.png`;
 // White version of the logo, for dark backgrounds (header, hero)
 const logoLightSrc = `${baseUrl}vyom-logo-light.png`;
+
+function SkyCloudsBackground() {
+  return (
+    <div className="sky-backdrop" aria-hidden="true">
+      <div className="sky-sun-glow" />
+      <div className="cloud cloud--far-1" />
+      <div className="cloud cloud--far-2" />
+      <div className="cloud cloud--mid-1" />
+      <div className="cloud cloud--mid-2" />
+      <div className="cloud cloud--near-1" />
+      <div className="cloud cloud--near-2" />
+    </div>
+  );
+}
+
+type PasswordInputProps = InputHTMLAttributes<HTMLInputElement> & {
+  isLight: boolean;
+};
+
+function PasswordInput({ isLight, className = "", ...props }: PasswordInputProps) {
+  const [visible, setVisible] = useState(false);
+
+  return (
+    <div className="relative flex items-center w-full">
+      <input
+        {...props}
+        type={visible ? "text" : "password"}
+        className={`w-full pr-11 ${className}`}
+      />
+      <button
+        type="button"
+        onClick={() => setVisible((prev) => !prev)}
+        aria-label={visible ? "Hide password" : "Show password"}
+        title={visible ? "Hide password" : "Show password"}
+        className={`absolute right-3 p-1 rounded-md transition-colors cursor-pointer ${
+          isLight
+            ? "text-slate-600 hover:text-red-600"
+            : "text-slate-400 hover:text-orange-400"
+        }`}
+      >
+        {visible ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+      </button>
+    </div>
+  );
+}
 
 /* ==================================================
    A. WEBSITE DATA  (edit texts and lists here)
@@ -3811,7 +3859,7 @@ export default function App() {
               >
                 Counsellor Login
               </Link>
-              
+
               <button
                 type="button"
                 onClick={() => setMotionPaused((prev) => !prev)}
