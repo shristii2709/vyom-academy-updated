@@ -54,6 +54,36 @@ export interface CallbackInput {
   preferredTime?: string;
   message?: string;
 }
+export type CallbackStatus =
+  | "New"
+  | "Called"
+  | "Call Again"
+  | "Ask Feedback"
+  | "Closed";
+
+export interface CallbackRequest {
+  id: number;
+  user_id: number | null;
+  name: string;
+  phone: string;
+  email: string;
+  program: string;
+  preferred_time: string;
+  message: string;
+  status: CallbackStatus;
+  handled_by: number | null;
+  handled_by_name: string | null;
+  notes: string;
+  follow_up_date: string;
+  updated_at: string | null;
+  created_at: string;
+}
+
+export interface Counsellor {
+  id: number;
+  name: string;
+  email: string;
+}
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`${BASE}${path}`, {
@@ -165,6 +195,51 @@ export const api = {
       body: JSON.stringify(input)
     });
   },
+  // --- Counsellor accounts + dashboard -------------------------------------
+  counsellorRegister(input: {
+    name: string;
+    email: string;
+    password: string;
+    secretKey: string;
+  }): Promise<{ counsellor: Counsellor }> {
+    return request("/counsellor/register", {
+      method: "POST",
+      body: JSON.stringify(input)
+    });
+  },
+
+  counsellorLogin(input: {
+    email: string;
+    password: string;
+  }): Promise<{ counsellor: Counsellor }> {
+    return request("/counsellor/login", {
+      method: "POST",
+      body: JSON.stringify(input)
+    });
+  },
+
+  counsellorLogout(): Promise<{ ok: boolean }> {
+    return request("/counsellor/logout", { method: "POST" });
+  },
+
+  counsellorMe(): Promise<{ counsellor: Counsellor }> {
+    return request("/counsellor/me");
+  },
+
+  listCallbacks(): Promise<{ requests: CallbackRequest[] }> {
+    return request("/counsellor/requests");
+  },
+
+  updateCallback(
+    id: number,
+    patch: { status?: CallbackStatus; notes?: string; followUpDate?: string }
+  ): Promise<{ ok: boolean }> {
+    return request(`/counsellor/requests/${id}`, {
+      method: "PATCH",
+      body: JSON.stringify(patch)
+    });
+  },
+
   // --- Profile (aggregated) ------------------------------------------------
   getProfile(): Promise<{ profile: Profile }> {
     return request("/profile");

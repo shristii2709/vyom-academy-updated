@@ -15,6 +15,7 @@ import enrollmentRoutes from "./routes/enrollments.js";
 import jobRoutes from "./routes/jobs.js";
 import profileRoutes from "./routes/profile.js";
 import callbackRoutes from "./routes/callbacks.js";
+import counsellorRoutes from "./routes/counsellor.js"; // <-- NEW
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -41,6 +42,7 @@ app.use("/api/enrollments", enrollmentRoutes);
 app.use("/api/jobs", jobRoutes);
 app.use("/api/profile", profileRoutes);
 app.use("/api/callbacks", callbackRoutes);
+app.use("/api/counsellor", counsellorRoutes); // <-- NEW
 
 // Health check
 app.get("/api/health", (_req, res) => res.json({ ok: true, ts: Date.now() }));

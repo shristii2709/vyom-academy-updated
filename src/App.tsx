@@ -55,7 +55,7 @@ import {
   Play,
   Bookmark,
   LogOut,
-   PhoneCall,
+  PhoneCall,
   Phone,
   Loader2
 } from "lucide-react";
@@ -3068,6 +3068,20 @@ export default function App() {
               </>
             ) : (
               <>
+                              <Link
+                  to="/counsellor"
+                  className="hidden rounded-lg px-3.5 py-2 text-[13px] font-semibold text-white transition hover:bg-white/10 2xl:inline-block"
+                >
+                  Counsellor Login
+                </Link>
+
+                                    <Link
+                      to="/counsellor"
+                      onClick={() => setMobileMenu(false)}
+                      className="rounded-lg border border-white/30 px-4 py-2.5 text-center text-sm font-semibold text-white"
+                    >
+                      Counsellor Login
+                    </Link>
                 <button
                   onClick={() => openAuth("Trainer")}
                   className="rounded-lg px-3.5 py-2 text-[13px] font-semibold text-white transition hover:bg-white/10"
@@ -3416,7 +3430,7 @@ export default function App() {
           </span>
         </motion.a>
       </section>
-      
+
             {/* G3d. REQUEST A CALL FROM THE COUNSELLOR (saved to backend) */}
       <CallbackSection
         onSuccess={() =>
@@ -3790,6 +3804,14 @@ export default function App() {
                   {label}
                 </a>
               ))}
+
+                            <Link
+                to="/counsellor"
+                className="transition hover:text-[#D7B45A]"
+              >
+                Counsellor Login
+              </Link>
+              
               <button
                 type="button"
                 onClick={() => setMotionPaused((prev) => !prev)}
