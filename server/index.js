@@ -55,7 +55,7 @@ app.get("/api/health", (_req, res) => res.json({ ok: true, ts: Date.now() }));
 // folder itself is flat (assets/ at the root), so we mount the static
 // middleware at the base path to make those URLs resolve correctly.
 const distDir = join(__dirname, "..", "dist");
-const BASE_PATH = "/vyom-academy";
+const BASE_PATH = "/vyom-academy-updated";
 if (existsSync(distDir)) {
   // Serve built assets (JS, CSS, images) under the base path so that
   // /vyom-academy/assets/index-XXX.js -> dist/assets/index-XXX.js

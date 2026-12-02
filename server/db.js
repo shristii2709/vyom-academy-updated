@@ -52,6 +52,14 @@ CREATE TABLE IF NOT EXISTS jobs (
   created_at        TEXT    NOT NULL DEFAULT (datetime('now'))
 );
 
+CREATE TABLE IF NOT EXISTS counsellors (
+  id            INTEGER PRIMARY KEY AUTOINCREMENT,
+  name          TEXT    NOT NULL,
+  email         TEXT    NOT NULL UNIQUE,
+  password_hash TEXT    NOT NULL,
+  created_at    TEXT    NOT NULL DEFAULT (datetime('now'))
+);
+
 CREATE TABLE IF NOT EXISTS callback_requests (
   id             INTEGER PRIMARY KEY AUTOINCREMENT,
   user_id        INTEGER,
@@ -61,9 +69,15 @@ CREATE TABLE IF NOT EXISTS callback_requests (
   program        TEXT    NOT NULL DEFAULT '',
   preferred_time TEXT    NOT NULL DEFAULT '',
   message        TEXT    NOT NULL DEFAULT '',
-  status         TEXT    NOT NULL DEFAULT 'New' CHECK (status IN ('New','Contacted','Closed')),
+  status        TEXT    NOT NULL DEFAULT 'New'
+                CHECK (status IN ('New','Called','Call Again','Ask Feedback','Closed')),
+  handled_by     INTEGER,
+  notes          TEXT    NOT NULL DEFAULT '',
+  follow_up_date TEXT    NOT NULL DEFAULT '',
+  updated_at     TEXT,
   created_at     TEXT    NOT NULL DEFAULT (datetime('now')),
-  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL
+  FOREIGN KEY (user_id)   REFERENCES users(id)        ON DELETE SET NULL,
+  FOREIGN KEY (handled_by) REFERENCES counsellors(id) ON DELETE SET NULL
 );
 
 CREATE TABLE IF NOT EXISTS archived_jobs (
@@ -77,4 +91,16 @@ CREATE TABLE IF NOT EXISTS archived_jobs (
 );
 `);
 
+// --- Migrations for databases created before the counsellor feature ------
+const addColumnIfMissing = (table, column, definition) => {
+  const cols = db.prepare(`PRAGMA table_info(${table})`).all();
+  if (!cols.some((c) => c.name === column)) {
+    db.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${definition};`);
+  }
+};
+
+addColumnIfMissing("callback_requests", "handled_by", "INTEGER");
+addColumnIfMissing("callback_requests", "notes", "TEXT NOT NULL DEFAULT ''");
+addColumnIfMissing("callback_requests", "follow_up_date", "TEXT NOT NULL DEFAULT ''");
+addColumnIfMissing("callback_requests", "updated_at", "TEXT");
 export default db;

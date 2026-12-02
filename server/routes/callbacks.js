@@ -13,17 +13,6 @@ const router = Router();
 
 const clip = (v, max) => String(v ?? "").trim().slice(0, max);
 
-function requireCounsellor(req, res, next) {
-  const key = process.env.COUNSELLOR_KEY;
-  if (!key) {
-    return res.status(403).json({ error: "Counsellor access is not configured" });
-  }
-  if (req.headers["x-counsellor-key"] !== key) {
-    return res.status(401).json({ error: "Invalid counsellor key" });
-  }
-  next();
-}
-
 router.post("/", optionalAuth, (req, res) => {
   const body = req.body || {};
   const name = clip(body.name, 100);
@@ -55,25 +44,6 @@ router.post("/", optionalAuth, (req, res) => {
     );
 
   res.status(201).json({ ok: true, id: Number(info.lastInsertRowid) });
-});
-
-router.get("/", requireCounsellor, (_req, res) => {
-  const rows = db
-    .prepare("SELECT * FROM callback_requests ORDER BY datetime(created_at) DESC")
-    .all();
-  res.json({ requests: rows });
-});
-
-router.patch("/:id", requireCounsellor, (req, res) => {
-  const { status } = req.body || {};
-  if (!["New", "Contacted", "Closed"].includes(status)) {
-    return res.status(400).json({ error: "Invalid status" });
-  }
-  db.prepare("UPDATE callback_requests SET status = ? WHERE id = ?").run(
-    status,
-    req.params.id
-  );
-  res.json({ ok: true });
 });
 
 export default router;
